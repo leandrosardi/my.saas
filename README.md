@@ -39,12 +39,12 @@ platform for develop your own Software as a Service (SaaS).
 - [Configuration](./docu/configuration.md)
 - [Sandbox Flag](./docu/sandbox-flag.md)
 - [Data CleanUp](./docu/data-cleanup.md)
-- Transactional Emails _(soon)_
+- [Extensiblility](./docu/extensibility.md)
+- UI Components
+- Transactional Emails
 
 _(pending to write documentation)_
 
-- Extensiblility
-- UI Components
 - Funnel Setup 
 - Users and Visitors Tracking - IP Geolocation
 - Fake SignUps Detection
