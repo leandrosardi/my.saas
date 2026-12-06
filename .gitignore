@@ -102,3 +102,7 @@ google-api.json
 
 # ignore google-api access tokens
 *.token.yaml
+
+# bundler local artifacts
+.bundle/
+vendor/bundle/
