@@ -1,344 +1,195 @@
-## Extensibility
+## 1. Extensibility
 
-Never fork or modify the [My.SaaS repository](https://github.com/leandrosardi/my.saas).
+Never fork or modify the [My.SaaS repository](https://github.com/leandrosardi/my.saas) directly for business features.
 
-If you want to add screens or classes, **My.SaaS Extensions** is the way to go.
+Create your features as independent extensions so you can keep upgrading MySaaS core without painful merges.
 
-This way, you can upgrade the My.SaaS core to new versions independently from your own implementations (uncoupled), avoiding tedious merge work.
+- [1. Extensibility](#1-extensibility)
+- [2. Goal](#2-goal)
+- [3. One Command Workflow](#3-one-command-workflow)
+- [4. Prerequisites](#4-prerequisites)
+- [5. Minimal Extension Bootstrap](#5-minimal-extension-bootstrap)
+- [6. Custom Description and First Sequel Class Name](#6-custom-description-and-first-sequel-class-name)
+- [7. Existing Fork (Skip GitHub Fork Step)](#7-existing-fork-skip-github-fork-step)
+- [8. Local Initialization Without Push](#8-local-initialization-without-push)
+- [9. Add The Extension To MySaaS](#9-add-the-extension-to-mysaas)
+- [10. Run and Verify](#10-run-and-verify)
+- [11. Command Reference (`add-extension.rb`)](#11-command-reference-add-extensionrb)
+- [12. Troubleshooting](#12-troubleshooting)
+- [13. Quick Checklist](#13-quick-checklist)
 
-## Recommended Workflow
 
-1. Fork the template repository: [https://github.com/leandrosardi/mysaas-extension-template](https://github.com/leandrosardi/mysaas-extension-template).
-2. Clone your fork and use it as the base of your new extension.
-3. Replace all template merge-tags in:
-	 - file contents,
-	 - folder names,
-	 - route paths,
-	 - module names,
-	 - repository URLs.
-4. Commit and push your extension repository.
-5. Add your extension into your `MySaaSFile` using `BlackStack::Extensions.append`.
+## 2. Goal
 
-## Full List Of Placeholders To Replace
+At the end of this guide you will be able to:
 
-Scan and replace every one of these placeholders before running your extension.
+1. Generate a new extension repository from the official template.
+2. Clone it automatically under `~/my.saas/extensions`.
+3. Replace all template placeholders.
+4. Commit and push the initialized extension.
+5. Append it in `MySaaSFile` and load it in your app.
 
-1. `<!your-github-repo-name-for-this-extension!>`
-2. `<!your-github-username!>`
-3. `<!extension-description-here!>`
-4. `<first-sequel-class-name>`
+## 3. One Command Workflow
 
-## Where Those Placeholders Appear
+Use the helper script in your MySaaS root:
 
-### 1) In folder names
-
-- `public/<!your-github-repo-name-for-this-extension!>`
-
-Rename that folder to your extension slug (example: `public/my-awesome-extension`).
-
-### 2) In Ruby code and metadata
-
-- `extension.rb`
-	- `:name`
-	- `:description`
-	- `:repo_url`
-	- `:author`
-- `main.rb`
-	- module name placeholder
-- `app.rb`
-	- route paths
-	- `erb` view paths
-	- ajax/api endpoints
-- `lib/skeletons.rb`
-	- extension path
-	- `<first-sequel-class-name>` placeholder
-- `README.md`
-	- sample `BlackStack::Extensions.append` call
-
-### 3) In URLs and assets
-
-- Any URL built from your repo slug.
-- Any asset path under `public/<!your-github-repo-name-for-this-extension!>/...`.
-
-## Important Naming Conventions
-
-1. Keep the extension name (`:name` in `extension.rb`) aligned with the symbol you use in `MySaaSFile`.
-2. If your extension name is `my-extension`, append it as:
-
-```ruby
-BlackStack::Extensions.append :'my-extension'
+```bash
+cd ~/my.saas
+export GITHUB_TOKEN='<your github personal access token>'
+ruby add-extension.rb --extension my-extension
 ```
 
-3. Keep the filesystem folder aligned with the same slug:
+What this command does:
 
-```text
-extensions/my-extension/
-```
+1. Calls GitHub API and forks `leandrosardi/mysaas-extension-template` into your account.
+2. Waits until the fork is available.
+3. Clones the new repository into `~/my.saas/extensions/my-extension`.
+4. Replaces template placeholders in files and folder names.
+5. Creates an initial commit.
+6. Pushes to your fork.
 
-4. Keep route prefixes aligned too:
+## 4. Prerequisites
 
-```text
-/my-extension/...
-```
+Before running `add-extension.rb`, ensure:
 
-## How MySaaS Loads Extensions (Research Summary)
-
-The extension loader is implemented in `lib/extensions.rb`.
-
-When you call:
-
-```ruby
-BlackStack::Extensions.append :your_extension, { ...custom_config... }
-```
-
-MySaaS does this:
-
-1. Validates `ext_name` is a symbol.
-2. Requires `extensions/<ext_name>/extension`.
-3. Requires `extensions/<ext_name>/main`.
-4. Finds the extension object that was registered by `BlackStack::Extensions.add({...})`.
-5. Applies your `custom_config` via `.update(custom_config)`.
-
-Because of that, your extension must provide at least:
-
-1. `extension.rb` (with `BlackStack::Extensions.add({...})`)
-2. `main.rb` (can be minimal, but must exist)
-
-## Extension Descriptor Parameters (Exhaustive)
-
-The hash passed to `BlackStack::Extensions.add({...})` supports these parameters.
-
-| Parameter | Type | Required | Notes |
-|---|---|---|---|
-| `:name` | String | Yes | Unique extension slug. Must match the symbol used in `BlackStack::Extensions.append` (case-insensitive comparison). |
-| `:large_name` | String | No | Human-friendly name. Useful for UI labels. |
-| `:description` | String | Yes | Service description shown in dashboards/services views. |
-| `:repo_url` | String | Yes | Git URL used for installation/update logic. |
-| `:repo_branch` | String | Yes | Branch to use for update/deploy workflows. |
-| `:author` | String | Yes | Author or organization identifier. |
-| `:version` | String | Yes | Extension semantic-like version text (example: `0.0.1`). |
-| `:services_section` | String | No | Service grouping label in UI. |
-| `:show_in_top_bar` | Boolean | No | Whether to show this extension in top bar services. |
-| `:show_in_footer` | Boolean | No | Whether to show this extension in footer services. |
-| `:show_in_dashboard` | Boolean | No | Whether to show this extension in dashboard services. |
-| `:dependencies` | Array<Hash> | No | Array of dependency descriptors. |
-| `:leftbar_icons` | Array<Hash> | No | Array of left-bar icon descriptors. |
-| `:setting_screens` | Array<Hash> | No | Array of settings-screen descriptors. |
-| `:storage_folders` | Array<Hash> | No | Array of storage-folder descriptors (legacy/deprecated usage in some flows). |
-| `:deployment_routines` | Array<Hash> | No | Array of deployer routine descriptors (`BlackStack::Deployer::Routine`). |
-| `:css_files` | Array<String> | No | CSS URLs to inject in the app. |
-| `:js_files` | Array<String> | No | JS URLs to inject in the app. |
-
-### Nested Descriptor: `:dependencies`
-
-Each item must be a hash with:
-
-| Parameter | Type | Required | Notes |
-|---|---|---|---|
-| `:extension` | Symbol | Yes | Name of required extension. |
-| `:version` | String | Yes | Required version string. |
+1. `git` is installed.
+2. Ruby is installed.
+3. You are in the MySaaS root folder (`MySaaSFile` must exist there).
+4. `GITHUB_TOKEN` is exported with permission to create forks.
 
 Example:
 
-```ruby
-:dependencies => [
-	{ :extension => :content, :version => '0.0.1' },
-]
+```bash
+cd ~/my.saas
+test -f MySaaSFile && echo ok
 ```
 
-### Nested Descriptor: `:leftbar_icons`
+## 5. Minimal Extension Bootstrap
 
-Each item supports:
-
-| Parameter | Type | Required | Notes |
-|---|---|---|---|
-| `:label` | String | Yes | Caption shown in left bar. |
-| `:icon` | Symbol | Yes | FontAwesome-style symbol (example: `:'cloud-download'`). |
-| `:screen` | Symbol | Conditionally | Route/screen symbol. Required if `:items` is not present. |
-| `:items` | Array | Conditionally | Nested menu items. Required if `:screen` is not present. |
-| `:badge_color` | Symbol | No | Optional badge color key. |
-| `:badge_icon` | Symbol | No | Optional badge icon key. |
-| `:badge_text` | String | No | Optional badge text. |
-| `:badge_title` | String | No | Optional badge tooltip. |
-
-Examples:
-
-```ruby
-:leftbar_icons => [
-	{ :label => 'results', :icon => :search, :screen => :results },
-	{ :label => 'exports', :icon => :'cloud-download', :screen => :exports },
-]
+```bash
+cd ~/my.saas
+export GITHUB_TOKEN='<token>'
+ruby add-extension.rb --extension lead-finder
 ```
 
-```ruby
-:leftbar_icons => [
-	{
-		:label => 'reports',
-		:icon => :bar_chart,
-		:items => [
-			{ :label => 'daily', :screen => :daily_report },
-			{ :label => 'monthly', :screen => :monthly_report },
-		]
-	}
-]
+Result:
+
+1. Repository is created in your GitHub account.
+2. Local folder appears at `~/my.saas/extensions/lead-finder`.
+3. Placeholder replacement is done.
+
+## 6. Custom Description and First Sequel Class Name
+
+```bash
+ruby add-extension.rb \
+  --extension lead-finder \
+  --description 'Lead Finder extension for outbound pipelines' \
+  --model-class Lead
 ```
 
-### Nested Descriptor: `:setting_screens`
+Use this when you want meaningful defaults in generated files from the start.
 
-Each item must include:
+## 7. Existing Fork (Skip GitHub Fork Step)
 
-| Parameter | Type | Required | Notes |
-|---|---|---|---|
-| `:section` | String | Yes | Group/section label in `/settings`. |
-| `:label` | String | Yes | Link label in the section. |
-| `:screen` | Symbol | Yes | Screen symbol to route to. |
-| `:description` | String | No | Optional helper text. |
+If the fork already exists in your account:
 
-Example:
-
-```ruby
-:setting_screens => [
-	{ :section => 'ConnectionSphere', :label => 'AI Agents', :screen => :agents },
-	{ :section => 'ConnectionSphere', :label => 'Tags', :screen => :tags },
-]
+```bash
+ruby add-extension.rb --extension lead-finder --skip-fork
 ```
 
-### Nested Descriptor: `:storage_folders`
+## 8. Local Initialization Without Push
 
-Each item must include:
-
-| Parameter | Type | Required | Notes |
-|---|---|---|---|
-| `:name` | String | Yes | Storage folder key/name. |
-
-Example:
-
-```ruby
-:storage_folders => [
-	{ :name => 'content.pictures' },
-]
+```bash
+ruby add-extension.rb --extension lead-finder --skip-push
 ```
 
-### Nested Descriptor: `:deployment_routines`
+Useful for reviewing generated code before publishing.
 
-This array is validated by `BlackStack::Deployer::RoutineModule::descriptor_errors`.
-Use the deployer routine descriptor format.
+## 9. Add The Extension To MySaaS
 
-Example used in this repository:
+After generation, append the extension in your `MySaaSFile` (EXTENSIONS section):
 
 ```ruby
-:deployment_routines => [{
-	:name => 'install-gems',
-	:commands => [{
-		:command => "
-			gem install redcarpet --no-document -v 3.5.1;
-		",
-		:sudo => true,
-	}],
-}],
+BlackStack::Extensions.append :'lead-finder'
 ```
 
-### Asset Lists: `:css_files` and `:js_files`
-
-- `:css_files` must be an array of strings.
-- `:js_files` must be an array of strings.
-
-Examples:
+Optional UI visibility overrides:
 
 ```ruby
-:css_files => [
-	'/content/css/section.css',
-],
-:js_files => [
-	'/my-extension/js/dashboard.js',
-],
-```
-
-### Minimal Valid Descriptor Example
-
-```ruby
-BlackStack::Extensions::add({
-	:name => 'my-extension',
-	:description => 'My extension description.',
-	:repo_url => 'https://github.com/acme/my-extension',
-	:repo_branch => 'main',
-	:version => '0.0.1',
-	:author => 'acme',
-})
-```
-
-### Full Descriptor Example
-
-```ruby
-BlackStack::Extensions::add({
-	:name => 'my-extension',
-	:large_name => 'My Extension',
-	:description => 'My extension description.',
-	:repo_url => 'https://github.com/acme/my-extension',
-	:repo_branch => 'main',
-	:version => '0.0.1',
-	:author => 'acme',
-
-	:services_section => 'Services',
-	:show_in_top_bar => true,
-	:show_in_footer => false,
-	:show_in_dashboard => true,
-
-	:dependencies => [
-		{ :extension => :content, :version => '0.0.1' },
-	],
-
-	:leftbar_icons => [
-		{ :label => 'dashboard', :icon => :dashboard, :screen => :dashboard },
-	],
-
-	:setting_screens => [
-		{ :section => 'My Extension', :label => 'Settings', :screen => :my_extension_settings },
-	],
-
-	:storage_folders => [
-		{ :name => 'my-extension.exports' },
-	],
-
-	:deployment_routines => [{
-		:name => 'install-gems',
-		:commands => [{ :command => 'gem install my-gem --no-document', :sudo => true }],
-	}],
-
-	:css_files => ['/my-extension/css/main.css'],
-	:js_files => ['/my-extension/js/main.js'],
-})
-```
-
-## Add The New Extension To MySaaSFile
-
-In your `MySaaSFile`, inside the EXTENSIONS section, append your extension.
-
-Basic form:
-
-```ruby
-BlackStack::Extensions.append :'my-extension'
-```
-
-With UI visibility overrides:
-
-```ruby
-BlackStack::Extensions.append :'my-extension', {
-	:show_in_top_bar => true,
-	:show_in_footer => false,
-	:show_in_dashboard => true,
+BlackStack::Extensions.append :'lead-finder', {
+  :show_in_top_bar => true,
+  :show_in_footer => false,
+  :show_in_dashboard => true,
 }
 ```
 
-The optional hash overrides values initially declared in your `extension.rb` descriptor.
+## 10. Run and Verify
 
-## Quick Validation Checklist
+Start the app and confirm it loads without extension errors:
 
-1. No placeholder remains (`<!...!>` or `<first-sequel-class-name>`).
-2. `extensions/<name>/extension.rb` exists and calls `BlackStack::Extensions.add`.
-3. `extensions/<name>/main.rb` exists.
-4. The symbol in `BlackStack::Extensions.append` matches descriptor `:name`.
-5. Public folder name and route prefixes match your extension slug.
+```bash
+cd ~/my.saas
+export RUBYLIB=~/my.saas
+bundle exec ruby app.rb config=./config.rb port=3000
+```
+
+Then verify:
+
+1. App boots successfully.
+2. Extension routes/screens are reachable.
+3. Settings screen shows configured items (if declared).
+
+## 11. Command Reference (`add-extension.rb`)
+
+```bash
+ruby add-extension.rb --extension <slug> [options]
+```
+
+Options:
+
+1. `--extension SLUG` (required): extension slug and repository name.
+2. `--github-user USER`: owner of the fork (defaults to API user from token).
+3. `--description TEXT`: replacement for `<!extension-description-here!>`.
+4. `--model-class NAME`: replacement for `<first-sequel-class-name>`.
+5. `--target-dir PATH`: destination folder (default: `./extensions`).
+6. `--template-owner USER`: template owner (default: `leandrosardi`).
+7. `--template-repo NAME`: template repo (default: `mysaas-extension-template`).
+8. `--skip-fork`: do not call fork API (use existing remote repository).
+9. `--skip-push`: do not push initial commit.
+10. `--force`: remove existing local destination folder before cloning.
+
+## 12. Troubleshooting
+
+### `Missing GITHUB_TOKEN`
+
+Export the token:
+
+```bash
+export GITHUB_TOKEN='<token>'
+```
+
+### `Destination already exists`
+
+Choose another slug or run with `--force`.
+
+### Fork exists already
+
+Run with `--skip-fork`.
+
+### Repository path is not `~/my.saas`
+
+Either:
+
+1. Run from your actual MySaaS root folder, or
+2. Use `--target-dir` explicitly.
+
+## 13. Quick Checklist
+
+1. Extension repository exists in your GitHub account.
+2. Local folder exists in `extensions/<slug>`.
+3. No template placeholders remain in files.
+4. `MySaaSFile` includes `BlackStack::Extensions.append :'<slug>'`.
+5. App boots and loads the extension without errors.
 
 
 
