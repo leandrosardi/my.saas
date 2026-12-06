@@ -77,7 +77,7 @@ saas start --config=./BlackOpsFile --node=web --root
 If you are running over local HTTP (`http://127.0.0.1:3000`) and login does not persist after redirect, enable sandbox mode in the project root:
 
 ```
-cd /home/mysaas/code1/my.saas
+cd ~/my.saas
 touch .sandbox
 ```
 

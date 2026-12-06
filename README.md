@@ -69,7 +69,7 @@ The steps below were tested end-to-end on this machine (Ubuntu + Ruby 3.1.2 + Po
 1. Install gems locally in the repository:
 
 ```bash
-cd /home/leandro/code1/extras/my.saas
+cd ~/my.saas
 bundle config set --local path 'vendor/bundle'
 bundle install
 ```
@@ -77,7 +77,7 @@ bundle install
 2. Create a local runtime config:
 
 ```bash
-cd /home/leandro/code1/extras/my.saas
+cd ~/my.saas
 cp MySaaSFile config.rb
 ```
 
@@ -95,15 +95,15 @@ for f in $(ls sql/*.sql | sort); do PGPASSWORD=pampa psql -h 127.0.0.1 -U pampa 
 4. Enable local sandbox mode (required for HTTP local sessions/cookies):
 
 ```bash
-cd /home/leandro/code1/extras/my.saas
+cd ~/my.saas
 touch .sandbox
 ```
 
 5. Start the web app:
 
 ```bash
-cd /home/leandro/code1/extras/my.saas
-export RUBYLIB=/home/leandro/code1/extras/my.saas
+cd ~/my.saas
+export RUBYLIB=~/my.saas
 bundle exec ruby app.rb config=./config.rb port=3000
 ```
 
