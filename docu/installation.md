@@ -5,7 +5,7 @@ Follow the steps below on a **fresh** installation of **Ubuntu 22.04**.
 - [1. Install the `saas` command](#1-install-the-saas-command)
 - [2. Download the `BlackOpsFile`](#2-download-the-blackopsfile)
 - [3. Download Required Operations](#3-download-required-operations)
-- [4. Setup the Enrivonmnet Variable `MYSAAS_ROOT_PASSWORD`](#4-setup-the-enrivonmnet-variable-mysaas_root_password)
+- [4. Setup the Environment Variable `MYSAAS_ROOT_PASSWORD`](#4-setup-the-environment-variable-mysaas_root_password)
 - [5. Install the Environment](#5-install-the-environment)
 - [6. Start My.SaaS Service](#6-start-mysaas-service)
 - [7. Login to My.SaaS](#7-login-to-mysaas)
@@ -48,7 +48,7 @@ wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops
 wget https://raw.githubusercontent.com/leandrosardi/blackops/refs/heads/main/ops/mysaas.stop.op
 ```
 
-### 4. Setup the Enrivonmnet Variable `MYSAAS_ROOT_PASSWORD`
+### 4. Setup the Environment Variable `MYSAAS_ROOT_PASSWORD`
 
 ```
 export MYSAAS_ROOT_PASSWORD=<root password of your local computer>
@@ -74,11 +74,18 @@ saas start --config=./BlackOpsFile --node=web --root
 
 ### 7. Login to My.SaaS
 
+If you are running over local HTTP (`http://127.0.0.1:3000`) and login does not persist after redirect, enable sandbox mode in the project root:
+
+```
+cd /home/mysaas/code1/my.saas
+touch .sandbox
+```
+
 1. Visit [http://127.0.0.1:3000](http://127.0.0.1:3000).
 2. Access with default credentials:
 
     - username: `su`
-    - password: `su`
+    - password: `Testing123`
 
 ### 8. Stop My.SaaS Service
 

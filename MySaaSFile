@@ -281,7 +281,7 @@ BlackStack::Funnel.add({
     # decide if go to one-time-offer screen, or 
     # to the plans screen. Return the URL to go.    
     :url_plans => Proc.new do |login, *args|
-        '/plans'
+      BlackStack::Funnel.url_root(login, 'funnels.main')
     end,
 
     # return the url to go after signup
@@ -291,8 +291,7 @@ BlackStack::Funnel.add({
 
     # return the url to go after login
     :url_after_login => Proc.new do |login, *args|
-        #BlackStack::Funnel.url_root(login, 'funnels.main')
-        BlackStack::Funnel.url_plans(login, 'funnels.main')
+      BlackStack::Funnel.url_root(login, 'funnels.main')
     end,
 
     # return the url to go if the user
