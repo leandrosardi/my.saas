@@ -1,25 +1,24 @@
-## 1. Extensibility
+## Extensibility
 
 Never fork or modify the [My.SaaS repository](https://github.com/leandrosardi/my.saas) directly for business features.
 
 Create your features as independent extensions so you can keep upgrading MySaaS core without painful merges.
 
-- [1. Extensibility](#1-extensibility)
-- [2. Goal](#2-goal)
-- [3. One Command Workflow](#3-one-command-workflow)
-- [4. Prerequisites](#4-prerequisites)
-- [5. Minimal Extension Bootstrap](#5-minimal-extension-bootstrap)
-- [6. Custom Description and First Sequel Class Name](#6-custom-description-and-first-sequel-class-name)
-- [7. Existing Fork (Skip GitHub Fork Step)](#7-existing-fork-skip-github-fork-step)
-- [8. Local Initialization Without Push](#8-local-initialization-without-push)
-- [9. Add The Extension To MySaaS](#9-add-the-extension-to-mysaas)
-- [10. Run and Verify](#10-run-and-verify)
-- [11. Command Reference (`add-extension.rb`)](#11-command-reference-add-extensionrb)
-- [12. Troubleshooting](#12-troubleshooting)
-- [13. Quick Checklist](#13-quick-checklist)
+- [1. Goal](#1-goal)
+- [2. One Command Workflow](#2-one-command-workflow)
+- [3. Prerequisites](#3-prerequisites)
+- [4. Minimal Extension Bootstrap](#4-minimal-extension-bootstrap)
+- [5. Custom Description and First Sequel Class Name](#5-custom-description-and-first-sequel-class-name)
+- [6. Existing Fork (Skip GitHub Fork Step)](#6-existing-fork-skip-github-fork-step)
+- [7. Local Initialization Without Push](#7-local-initialization-without-push)
+- [8. Add The Extension To MySaaS](#8-add-the-extension-to-mysaas)
+- [9. Run and Verify](#9-run-and-verify)
+- [10. Command Reference (`add-extension.rb`)](#10-command-reference-add-extensionrb)
+- [11. Troubleshooting](#11-troubleshooting)
+- [12. Quick Checklist](#12-quick-checklist)
 
 
-## 2. Goal
+### 1. Goal
 
 At the end of this guide you will be able to:
 
@@ -29,7 +28,7 @@ At the end of this guide you will be able to:
 4. Commit and push the initialized extension.
 5. Append it in `MySaaSFile` and load it in your app.
 
-## 3. One Command Workflow
+### 2. One Command Workflow
 
 Use the helper script in your MySaaS root:
 
@@ -48,7 +47,7 @@ What this command does:
 5. Creates an initial commit.
 6. Pushes to your fork.
 
-## 4. Prerequisites
+### 3. Prerequisites
 
 Before running `add-extension.rb`, ensure:
 
@@ -64,7 +63,7 @@ cd ~/my.saas
 test -f MySaaSFile && echo ok
 ```
 
-## 5. Minimal Extension Bootstrap
+### 4. Minimal Extension Bootstrap
 
 ```bash
 cd ~/my.saas
@@ -78,7 +77,7 @@ Result:
 2. Local folder appears at `~/my.saas/extensions/lead-finder`.
 3. Placeholder replacement is done.
 
-## 6. Custom Description and First Sequel Class Name
+### 5. Custom Description and First Sequel Class Name
 
 ```bash
 ruby add-extension.rb \
@@ -89,7 +88,7 @@ ruby add-extension.rb \
 
 Use this when you want meaningful defaults in generated files from the start.
 
-## 7. Existing Fork (Skip GitHub Fork Step)
+### 6. Existing Fork (Skip GitHub Fork Step)
 
 If the fork already exists in your account:
 
@@ -97,7 +96,7 @@ If the fork already exists in your account:
 ruby add-extension.rb --extension lead-finder --skip-fork
 ```
 
-## 8. Local Initialization Without Push
+### 7. Local Initialization Without Push
 
 ```bash
 ruby add-extension.rb --extension lead-finder --skip-push
@@ -105,7 +104,7 @@ ruby add-extension.rb --extension lead-finder --skip-push
 
 Useful for reviewing generated code before publishing.
 
-## 9. Add The Extension To MySaaS
+### 8. Add The Extension To MySaaS
 
 After generation, append the extension in your `MySaaSFile` (EXTENSIONS section):
 
@@ -123,7 +122,7 @@ BlackStack::Extensions.append :'lead-finder', {
 }
 ```
 
-## 10. Run and Verify
+### 9. Run and Verify
 
 Start the app and confirm it loads without extension errors:
 
@@ -139,7 +138,7 @@ Then verify:
 2. Extension routes/screens are reachable.
 3. Settings screen shows configured items (if declared).
 
-## 11. Command Reference (`add-extension.rb`)
+### 10. Command Reference (`add-extension.rb`)
 
 ```bash
 ruby add-extension.rb --extension <slug> [options]
@@ -158,7 +157,7 @@ Options:
 9. `--skip-push`: do not push initial commit.
 10. `--force`: remove existing local destination folder before cloning.
 
-## 12. Troubleshooting
+### 11. Troubleshooting
 
 ### `Missing GITHUB_TOKEN`
 
@@ -183,7 +182,7 @@ Either:
 1. Run from your actual MySaaS root folder, or
 2. Use `--target-dir` explicitly.
 
-## 13. Quick Checklist
+### 12. Quick Checklist
 
 1. Extension repository exists in your GitHub account.
 2. Local folder exists in `extensions/<slug>`.
