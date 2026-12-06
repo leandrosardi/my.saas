@@ -24,6 +24,8 @@ BlackStack::PostgreSQL::set_db_params({
 })
 ```
 
+Note: placeholders like `!!postgres_port` are template tokens. They are replaced during deployment and are not intended to be executed directly as plain Ruby values before rendering.
+
 The deployer copies the template to the node and fills the runtime values that match that node, so you do not edit the generated file by hand.
 
 ### 2. `BlackOpsFile`
@@ -60,7 +62,7 @@ saas deploy --node=web
 
 Because the variables in `MySaaSFile` are resolved from node attributes, the template file itself never contains secrets and can safely be published inside your project repository. 
 
-Every secret, like database passwords or session secrets, must go into `BlackOpsFile` so they stay encrypted and out of source control.
+Every secret, like database passwords or session secrets, must go into `BlackOpsFile` so they stay out of source control.
 
 ### 4. Recommended Storage Pattern
 

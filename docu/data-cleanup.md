@@ -1,9 +1,9 @@
-## Data CleanUp
+## Data Cleanup
 
 MySaaS keeps an account's data in the database for a few days after the user requests deletion, then a dedicated drainer job walks across every configured table and removes the remaining rows and foreign keys. The drainer can also delete stale accounts automatically through `:account_auto_delete`, so it keeps storage lean without manual intervention.
 
 - [1. Getting started](#1-getting-started)
-- [2. Custom DataSet Functions](#2-custom-dataset-functions)
+- [2. Custom Dataset Functions](#2-custom-dataset-functions)
 - [3. Unlink Records](#3-unlink-records)
 - [4. Batch Size](#4-batch-size)
 - [5. Disable Constraints Per Step](#5-disable-constraints-per-step)
@@ -11,6 +11,8 @@ MySaaS keeps an account's data in the database for a few days after the user req
 - [7. After Draining Hook](#7-after-draining-hook)
 
 ### 1. Getting started
+
+If your repository is not in `~/my.saas`, replace that path with your local project path.
 
 1. Tune the global retention window in your `MySaaSFile` (or another initializer) so that `:days_to_keep` matches how long you must keep deleted records:
 
@@ -33,8 +35,8 @@ BlackStack::Drainer.add_steps([
 3. Start the drainer script (`p/drainer.rb`) or a scheduler so the loop in `BlackStack::Drainer.run` enforces the policy and prunes data once the retention window expires.
 
 ```
-cd /home/mysaas/code1/my.saas/p
-export RUBYLIB=/home/mysaas/code1/my.saas
+cd ~/my.saas/p
+export RUBYLIB=~/my.saas
 ruby drainer.rb
 ```
 
@@ -140,7 +142,7 @@ Use `:after_draining_hook` to invoke external cleanup once every account finishe
 BlackStack::Drainer.set(
   after_draining_hook: lambda { |id_account, logger: nil|
     logger ||= BlackStack::DummyLogger.new(nil)
-    # Delete AWS/S3 files or call propietary micro-services requesting deletion.
+	# Delete AWS/S3 files or call proprietary micro-services requesting deletion.
     logger.log("Notified ecosystem that account #{id_account} was drained")
   }
 )
