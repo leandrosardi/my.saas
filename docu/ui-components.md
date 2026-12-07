@@ -2,19 +2,42 @@
 
 Build screens in MySaaS by reusing established extension layout patterns.
 
-- [1. Goal](#1-goal)
-- [2. Prerequisites](#2-prerequisites)
-- [3. Tables](#3-tables)
-- [4. Buttons](#4-buttons)
-- [5. Dropdown Buttons](#5-dropdown-buttons)
-- [6. Badges](#6-badges)
-- [7. Forms With Input Boxes](#7-forms-with-input-boxes)
-- [8. Calendars](#8-calendars)
-- [9. Panels With Span Grid](#9-panels-with-span-grid)
-- [10. UI Checklist](#10-ui-checklist)
-- [11. Troubleshooting](#11-troubleshooting)
+- [1. Add A Screen To An Existing Extension](#1-add-a-screen-to-an-existing-extension)
+- [2. Goal](#2-goal)
+- [3. Prerequisites](#3-prerequisites)
+- [4. Tables](#4-tables)
+- [5. Buttons](#5-buttons)
+- [6. Dropdown Buttons](#6-dropdown-buttons)
+- [7. Badges](#7-badges)
+- [8. Forms With Input Boxes](#8-forms-with-input-boxes)
+- [9. Calendars](#9-calendars)
+- [10. Panels With Span Grid](#10-panels-with-span-grid)
+- [11. UI Checklist](#11-ui-checklist)
+- [12. Troubleshooting](#12-troubleshooting)
 
-### 1. Goal
+### 1. Add A Screen To An Existing Extension
+
+If the extension repository already exists, you can rerun add-extension with the same extension slug and one or more screen names.
+
+```bash
+cd ~/my.saas
+export GITHUB_TOKEN='<token>'
+ruby add-extension.rb --extension billing-lab --screen analytics --skip-fork --force
+```
+
+What this does:
+
+1. Re-clones the same extension repository into extensions/<slug>.
+2. Adds the new route(s) in app.rb under /settings/<screen>.
+3. Creates missing view stubs in views/<screen>.erb.
+4. Creates a commit inside the extension repository.
+
+Important:
+
+1. Use --force only if your local extension folder is clean or already pushed.
+2. If you have local unpushed changes, commit or stash them first.
+
+### 2. Goal
 
 At the end of this guide you will be able to:
 
@@ -22,7 +45,7 @@ At the end of this guide you will be able to:
 2. Keep visual consistency across screens.
 3. Compose complete screens with tables, actions, forms, and layouts.
 
-### 2. Prerequisites
+### 3. Prerequisites
 
 1. You are in your MySaaS root folder.
 2. You exported GITHUB_TOKEN.
@@ -33,7 +56,7 @@ cd ~/my.saas
 export GITHUB_TOKEN='<token>'
 ```
 
-### 3. Tables
+### 4. Tables
 
 Use this base structure for list views:
 
@@ -93,7 +116,7 @@ Empty state pattern:
 <% end %>
 ```
 
-### 4. Buttons
+### 5. Buttons
 
 Use contextual button styles to guide user actions:
 
@@ -109,7 +132,7 @@ Guidelines:
 2. Destructive action: always red.
 3. Secondary action: neutral style.
 
-### 5. Dropdown Buttons
+### 6. Dropdown Buttons
 
 Use dropdown actions when a row has multiple related commands:
 
@@ -127,7 +150,7 @@ Use dropdown actions when a row has multiple related commands:
 </div>
 ```
 
-### 6. Badges
+### 7. Badges
 
 Badges pattern:
 
@@ -139,7 +162,7 @@ Badges pattern:
 
 Use badges for state-only information, not for actions.
 
-### 7. Forms With Input Boxes
+### 8. Forms With Input Boxes
 
 Use aligned labels and input groups:
 
@@ -167,7 +190,7 @@ Use aligned labels and input groups:
 </form>
 ```
 
-### 8. Calendars
+### 9. Calendars
 
 For date input, use an input compatible with your datepicker setup:
 
@@ -188,7 +211,7 @@ For date input, use an input compatible with your datepicker setup:
 </script>
 ```
 
-### 9. Panels With Span Grid
+### 10. Panels With Span Grid
 
 Use span2/span3/span4 blocks to distribute information density:
 
@@ -217,7 +240,7 @@ Balance guidelines:
 2. span4 to span6 for core content.
 3. Keep total width aligned with row-fluid layout.
 
-### 10. UI Checklist
+### 11. UI Checklist
 
 1. Route exists in app.rb under /settings.
 2. View file exists in views/<screen>.erb.
@@ -228,7 +251,7 @@ Balance guidelines:
 7. Forms use aligned labels and controls.
 8. Pagination included when needed.
 
-### 11. Troubleshooting
+### 12. Troubleshooting
 
 1. Route returns 404:
    Confirm screen route was inserted in extension app.rb and extension is appended in MySaaSFile.
