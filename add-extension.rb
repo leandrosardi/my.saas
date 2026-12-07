@@ -16,6 +16,7 @@ OPTIONS = {
   github_user: nil,
   description: nil,
   model_class: nil,
+  screens: [],
   target_dir: nil,
   template_owner: TEMPLATE_OWNER,
   template_repo: TEMPLATE_REPO,
@@ -44,8 +45,16 @@ def valid_slug?(value)
   !value.to_s.strip.empty? && value =~ /\A[a-z0-9][a-z0-9\-]*[a-z0-9]\z/
 end
 
+def valid_screen_slug?(value)
+  !value.to_s.strip.empty? && value =~ /\A[a-z0-9][a-z0-9\-_]*[a-z0-9]\z/
+end
+
 def camelize(value)
   value.split('_').map { |part| part[0].to_s.upcase + part[1..].to_s }.join
+end
+
+def titleize(value)
+  value.to_s.split(/[-_\s]+/).map { |part| part[0].to_s.upcase + part[1..].to_s }.join(' ')
 end
 
 def parse_args
@@ -68,6 +77,10 @@ def parse_args
 
     o.on('--model-class NAME', 'Optional. Value for <first-sequel-class-name> (default: CamelCase from slug).') do |v|
       opts[:model_class] = v.to_s.strip
+    end
+
+    o.on('--screen NAME', 'Optional. Add /settings/<name> screen route in app.rb (repeatable).') do |v|
+      opts[:screens] << v.to_s.strip
     end
 
     o.on('--target-dir PATH', 'Optional. Destination folder (default: ./extensions).') do |v|
@@ -104,6 +117,13 @@ def parse_args
 
   abort_with('Missing --extension. Run with --help for usage.') if opts[:extension_slug].to_s.empty?
   abort_with('Invalid extension slug. Use lowercase letters, numbers and dashes only.') unless valid_slug?(opts[:extension_slug])
+
+  invalid_screens = opts[:screens].reject { |v| valid_screen_slug?(v) }
+  unless invalid_screens.empty?
+    abort_with("Invalid --screen value(s): #{invalid_screens.join(', ')}. Use lowercase letters, numbers, dashes or underscores.")
+  end
+
+  opts[:screens].uniq!
 
   opts[:target_dir] ||= File.expand_path('extensions', Dir.pwd)
   opts[:description] ||= "Extension #{opts[:extension_slug]}"
@@ -226,6 +246,64 @@ def ensure_repo_root!
   abort_with('Run this command from the root of your my.saas repository (where MySaaSFile exists).')
 end
 
+def inject_screens_and_views(repo_dir:, extension_slug:, screens:)
+  return if screens.empty?
+
+  app_path = File.join(repo_dir, 'app.rb')
+  abort_with("Generated extension does not include app.rb: #{app_path}") unless File.exist?(app_path)
+
+  app_content = File.read(app_path)
+  insertion_anchor = "\n# filters"
+
+  screens.each do |screen|
+    route_signature = "get '/settings/#{screen}', :auth => true, :agent => /(.*)/ do"
+    next if app_content.include?(route_signature)
+
+    route_block = <<~RUBY
+
+      get '/settings/#{screen}', :auth => true, :agent => /(.*)/ do
+          erb :'/extensions/#{extension_slug}/views/#{screen}', :layout => :'/views/layouts/classic'
+      end
+    RUBY
+
+    if app_content.include?(insertion_anchor)
+      app_content = app_content.sub(insertion_anchor, "#{route_block}\n# filters")
+    else
+      app_content = "#{app_content.rstrip}\n#{route_block}"
+    end
+
+    view_dir = File.join(repo_dir, 'views')
+    FileUtils.mkdir_p(view_dir)
+    view_path = File.join(view_dir, "#{screen}.erb")
+    next if File.exist?(view_path)
+
+    title = titleize(screen)
+    File.write(
+      view_path,
+      <<~ERB
+        <section class="container">
+          <div class="mynavbar mysticky">
+            <section class="row-fluid">
+              <div class="span6">
+                <%=nav2("Settings", "/settings/dashboard", "#{title}")%>
+              </div>
+            </section>
+          </div>
+
+          <section class="row-fluid">
+            <div class="span12 box">
+              <h3>#{title}</h3>
+              <p>Start building your UI components here.</p>
+            </div>
+          </section>
+        </section>
+      ERB
+    )
+  end
+
+  File.write(app_path, app_content)
+end
+
 opts = parse_args
 ensure_repo_root!
 
@@ -272,7 +350,12 @@ replacements = {
 puts '4) Replacing template placeholders...'
 replace_placeholders(root_dir: repo_dir, replacements: replacements)
 
-puts '5) Creating initial commit...'
+if opts[:screens].any?
+  puts "5) Adding #{opts[:screens].size} screen(s) into app.rb and views..."
+  inject_screens_and_views(repo_dir: repo_dir, extension_slug: extension_slug, screens: opts[:screens])
+end
+
+puts '6) Creating initial commit...'
 run_cmd('git', 'add', '-A', chdir: repo_dir)
 begin
   run_cmd('git', 'commit', '-m', 'Initialize extension from MySaaS template', chdir: repo_dir)
@@ -281,7 +364,7 @@ rescue SystemExit
 end
 
 unless opts[:skip_push]
-  puts '6) Pushing commit to origin...'
+  puts '7) Pushing commit to origin...'
   branch = run_cmd('git', 'rev-parse', '--abbrev-ref', 'HEAD', chdir: repo_dir).strip
   run_cmd('git', 'push', '-u', 'origin', branch, chdir: repo_dir)
 end

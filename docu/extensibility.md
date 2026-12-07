@@ -35,7 +35,7 @@ Use the helper script in your MySaaS root:
 ```bash
 cd ~/my.saas
 export GITHUB_TOKEN='<your github personal access token>'
-ruby add-extension.rb --extension my-extension
+ruby add-extension.rb --extension my-extension --screen dashboard
 ```
 
 What this command does:
@@ -44,8 +44,9 @@ What this command does:
 2. Waits until the fork is available.
 3. Clones the new repository into `~/my.saas/extensions/my-extension`.
 4. Replaces template placeholders in files and folder names.
-5. Creates an initial commit.
-6. Pushes to your fork.
+5. Optionally injects screen routes into `app.rb` and creates `.erb` stubs in `views/`.
+6. Creates an initial commit.
+7. Pushes to your fork.
 
 ### 3. Prerequisites
 
@@ -156,6 +157,7 @@ Options:
 8. `--skip-fork`: do not call fork API (use existing remote repository).
 9. `--skip-push`: do not push initial commit.
 10. `--force`: remove existing local destination folder before cloning.
+11. `--screen NAME`: add `/settings/<name>` route in extension `app.rb` and create `views/<name>.erb` (repeatable).
 
 ### 11. Troubleshooting
 

@@ -40,7 +40,7 @@ platform to develop your own Software as a Service (SaaS).
 - [Sandbox Flag](./docu/sandbox-flag.md)
 - [Data CleanUp](./docu/data-cleanup.md)
 - [Extensibility](./docu/extensibility.md)
-- UI Components
+- [UI Components](./docu/ui-components.md)
 - Transactional Emails
 
 _(pending to write documentation)_
