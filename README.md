@@ -40,15 +40,19 @@ platform to develop your own Software as a Service (SaaS).
 - [Sandbox Flag](./docu/sandbox-flag.md)
 - [Data CleanUp](./docu/data-cleanup.md)
 - [Extensibility](./docu/extensibility.md)
+- Funnel Setup 
 - [UI Components](./docu/ui-components.md)
+- Models
+- Filters
+- Advanced Extension Configurations
+- User Preferences
+- API Stubs
 - Transactional Emails
 
 _(pending to write documentation)_
 
-- Funnel Setup 
 - Users and Visitors Tracking - IP Geolocation
 - Fake SignUps Detection
-- User Preferences
 - User Storage
 - Building an API
 - Users Management
